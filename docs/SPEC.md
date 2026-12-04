@@ -964,6 +964,7 @@ Accounting module, built in four phases (see docs/decisions/0249 for the brief, 
 ## 9. Changelog
 | Version | Date | Change |
 |---|---|---|
+| 1.85 | 2026-12-04 | **IMIR fees recorded as water (data, §6.5).** The 5 IMIR-TRADE fee rows move to "Ichimlik suvi"; MED TORG's 2 go back to "MED TORG"; the 285 rounding goes to "Bank xizmatlari". The separate fee category is retired. Totals are unchanged. See `docs/decisions/0261`. |
 | 1.84 | 2026-12-02 | **Kassa reallocation (data, §6.5).** IMIR / MED TORG / payroll cash-outs were replaced by commissions + bank → kassa transfers + the 105 real kassa expenses from the owner's kassa book. Loans and dividends are recorded as non-P&L transfers; MED TORG 136.8M is recorded as company property tax; Номданак as income. The bank is unchanged; kassa equals the real count (44,827,172). See `docs/decisions/0260`. |
 | 1.83 | 2026-11-30 | **Fix: final moisture matches the passport.** The client's Производство and the CHIQIM detail now use the passport's rule: latest wash cycle, then its latest CHIQIM result, matched by `wash_cycle_id`. Laborator corrections, which carry no `parent_serial`, were invisible before; 9 serials disagreed, now 0. See `docs/decisions/0259`. |
 | 1.82 | 2026-11-25 | **Slate finance palette + full amounts (§6.5).** Lighter blue-slate tokens and a darker sidebar (AA everywhere). Top tiles show full so'm, and per-kg values show 2 decimals; tiyin isn't stored. See `docs/decisions/0258`. |

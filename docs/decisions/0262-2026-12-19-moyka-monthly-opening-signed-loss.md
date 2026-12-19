@@ -117,3 +117,22 @@ All nine match the owner's expected values.
   "Потеря (-) / Излишек (+)").
 - The previous convention (loss bare, surplus "+") came from 2026-08-29
   Prompt 6 and is superseded by this one.
+
+## Applied live (2026-12-19)
+Migration 0171 was applied with the owner's approval and re-checked through
+`report_page_enrich`, the same call the Hisobot screen makes:
+- **December:** all nine serials match the dry run.
+- **Month totals** (raw, positive = loss) of `report_totals.state_yoqotish`:
+
+  | Month | Raw total | Shown |
+  |---|---|---|
+  | Sep | 4,379 | "-4,379 kg" |
+  | Oct | −4,737 | "+4,737 kg" |
+  | Nov | 524 | "-524 kg" |
+  | Dec | 791 | "-791 kg" |
+
+  December is the 980 kg loss minus the 189 kg surplus of the 8 open serials.
+- **Moykada and Yo'qotish:** no serial shows both in any month from Sep to
+  Dec.
+- **Older closed serials:** unchanged (140926-001 154, 210826-002 562,
+  260826-001 −330, 170926-001 360).

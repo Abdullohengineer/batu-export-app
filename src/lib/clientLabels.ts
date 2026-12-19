@@ -47,7 +47,7 @@ export const CLIENT_LABELS: Record<string, string> = {
   'col.moykaga_yuborilgan': 'На переработку',
   'col.moykada': 'В переработке',
   'col.moykadan_chiqgan': 'ИТОГО переработка',
-  'col.yoqotish': 'Потеря',
+  'col.yoqotish': 'Потеря (-) / Излишек (+)',
   'col.xom_jonatilgan': 'Возврат сырья',
   'col.olib_ketilgan': 'Отгрузка',
   'col.k1': 'K1',

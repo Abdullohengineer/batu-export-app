@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { usePersistentState } from '../../lib/FilterState'
 import { useOwners } from '../../lib/useOwners'
 import { useProductTypes } from '../../lib/useProductTypes'
@@ -12,7 +12,7 @@ import { FuraBadge } from '../../components/ui/FuraBadge'
 import { GatePhoto } from '../../components/GatePhoto'
 import { ErrorBoundary } from '../../components/ErrorBoundary'
 import { formatDate } from '../../lib/formatDate'
-import { formatLossKg, formatLossPct } from '../../lib/formatLoss'
+import { formatLossKg, formatLossPct, lossToneClass } from '../../lib/formatLoss'
 import { Button } from '../../components/ui/Button'
 import { StatusNote } from '../../components/ui/StatusNote'
 import { PartiyaBadge } from '../../components/ui/PartiyaBadge'
@@ -20,7 +20,7 @@ import { PartiyaBadge } from '../../components/ui/PartiyaBadge'
 const th = 'px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400'
 const td = 'px-3 py-2 align-top text-sm'
 
-function BalanceLine({ label, value, bold, indent }: { label: string; value: number | string; bold?: boolean; indent?: boolean }) {
+function BalanceLine({ label, value, bold, indent }: { label: string; value: number | string | ReactNode; bold?: boolean; indent?: boolean }) {
   return (
     <div className={`flex items-center justify-between py-1 ${indent ? 'pl-6 text-slate-500 dark:text-slate-400' : ''} ${bold ? 'font-semibold text-slate-900 dark:text-slate-100' : 'text-slate-700 dark:text-slate-300'}`}>
       <span>{label}</span>
@@ -170,7 +170,11 @@ export function ClientReportTab() {
               <BalanceLine label={t.konditirskiy} value={report.raw.processedBreakdown.konditirskiyKg} indent />
               <BalanceLine
                 label={t.processLoss}
-                value={`${formatLossKg(report.raw.processedBreakdown.lossKg)} (${formatLossPct(report.raw.processedBreakdown.lossPct)})`}
+                value={
+                  <span className={lossToneClass(report.raw.processedBreakdown.lossKg)}>
+                    {`${formatLossKg(report.raw.processedBreakdown.lossKg)} (${formatLossPct(report.raw.processedBreakdown.lossPct)})`}
+                  </span>
+                }
                 indent
               />
             </div>

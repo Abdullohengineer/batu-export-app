@@ -211,6 +211,10 @@ export interface SerialState {
   // in this app: positive = loss, negative = surplus (render via
   // formatLoss.ts, never bare).
   yoqotish: number | null
+  // Moyka balance at the start of the report period (2026-12-19, decision
+  // 0262, report_page_enrich.state_moyka_opening). null when the serial has
+  // no wash cycle active in the period.
+  moykaOpening: number | null
   // Output-by-kalibr (2026-08-29, Prompt 6; range-scoped 2026-09-14) --
   // total produced under that kalibr for this serial WITHIN THE REPORT'S
   // DATE FILTER (available + already-dispatched pallets received in range).
@@ -672,6 +676,8 @@ export interface ReportDbRow {
   // read through it either: mapState nulls the whole object off
   // state_qabul_qilingan, then maps this field on its own.
   state_yoqotish?: number | string | null
+  // Monthly Moyka opening (0171). Legitimately null, like state_yoqotish.
+  state_moyka_opening?: number | string | null
   // Output-by-kalibr (2026-08-29) -- same "comes back together, null proxy"
   // shape as the 7 columns above, from kirim_line_calibre_output (0098).
   state_k1?: number | string | null
@@ -724,6 +730,7 @@ function mapState(row: ReportDbRow): SerialState | null {
     // num(), not Number(): a null here means "not booked yet", which must
     // survive as null — Number(null) would silently render it as 0 kg lost.
     yoqotish: num(row.state_yoqotish),
+    moykaOpening: num(row.state_moyka_opening),
     k1: Number(row.state_k1),
     k2: Number(row.state_k2),
     k3: Number(row.state_k3),
@@ -950,6 +957,7 @@ function zeroState(): SerialState {
     // and 0 would assert that nothing was lost. null renders "—", the same
     // as a serial whose loss simply is not booked yet.
     yoqotish: null,
+    moykaOpening: null,
     k1: 0,
     k2: 0,
     k3: 0,

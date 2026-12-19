@@ -5,6 +5,7 @@ import { fetchChiqimDispatchDetailRows, type ChiqimDispatchDetailRow } from './c
 import { REPORT_COLUMNS, type ReportColumnDef } from './reportColumns'
 import { toExcelDate, EXCEL_DATE_FORMAT } from './formatDate'
 import { REZKA_DIRECTION_LABEL, rezkaManbaText } from './rezkaReportLabels'
+import { lossExportValue } from './formatLoss'
 
 // §3.2.4/§3.2.2 "Excel export on every view, respecting the active filter,
 // with the date basis and weight basis printed in the header." Uses
@@ -152,6 +153,8 @@ function columnValue(row: ReportRow, key: string, lookups: ExportLookups, overri
       return row.state?.qabulQilingan ?? ''
     case 'omborda_qoldi':
       return row.state?.ombordaQoldi ?? ''
+    case 'moyka_opening':
+      return row.state?.moykaOpening ?? ''
     case 'moykaga_yuborilgan':
       return row.state?.moykagaYuborilgan ?? ''
     case 'moykada':
@@ -166,12 +169,11 @@ function columnValue(row: ReportRow, key: string, lookups: ExportLookups, overri
       return row.state?.xomJonatilgan ?? ''
     case 'olib_ketilgan':
       return row.state?.olibKetilgan ?? ''
-    // Exported as a raw signed number, not formatLossKg's display string —
-    // every other kg column in this file exports numerically so the cell
-    // stays summable in Excel. `?? ''` covers both nulls (no serial, and a
-    // serial whose loss is not booked yet), same as every sibling.
+    // Exported numerically (summable in Excel) with the DISPLAY sign
+    // (2026-12-19, decision 0262): loss negative, surplus positive -- same
+    // as the screen. lossExportValue returns '' for both nulls.
     case 'yoqotish':
-      return row.state?.yoqotish ?? ''
+      return lossExportValue(row.state?.yoqotish)
     case 'k1':
       return row.state?.k1 ?? ''
     case 'k2':

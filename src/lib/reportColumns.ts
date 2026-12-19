@@ -216,6 +216,13 @@ export const REPORT_COLUMNS: ReportColumnDef[] = [
   // movement chip only — a state-basis chip here would now be additive but
   // redundant/misleading, see ReportColumnTotalBasis. Use "Moykaga
   // yuborilgan (jami)" below to check the Qabul qilingan identity.
+  // Moykada (oy boshi) (2026-12-19, decision 0262): the serial's Moyka
+  // balance at the START of the selected period, on its active wash cycle
+  // (sends before p_from minus output before p_from; consumed/voided/
+  // storage-loss pallets excluded). Opening + Moykaga yuborilgan -
+  // Moykadan chiqgan = the Yo'qotish column's result. Not summed (no chip).
+  { key: 'moyka_opening', label: 'Moykada (oy boshi), kg', kind: 'volume', defaultVisible: true, align: 'right', totalBasis: 'none', group: 'oddiy',
+    headerNote: "Davr boshidagi Moyka qoldig'i: davrdan oldin yuborilgan − davrdan oldin chiqqan (ishlatilgan/bekor/yo'qolgan paletlarsiz)." },
   { key: 'moykaga_yuborilgan', label: 'Moykaga yuborilgan, kg', kind: 'volume', defaultVisible: true, align: 'right', totalBasis: 'movement', group: 'oddiy',
     headerNote: "Davr bo'yicha. Balans tenglamasi (Qabul qilingan = Omborda qoldi + Moykaga yuborilgan + Xom jo'natilgan) uchun \"Moykaga yuborilgan (jami)\" ustunidan foydalaning." },
   // Lifetime twin (2026-09-14, re-applies 97f5444) of the column above —
@@ -266,7 +273,12 @@ export const REPORT_COLUMNS: ReportColumnDef[] = [
   // loss is recognized in exactly one period and blank everywhere else, so
   // summing per period and summing the combined range agree by
   // construction; verified live, see the decision doc).
-  { key: 'yoqotish', label: "Yo'qotish, kg", kind: 'volume', defaultVisible: true, align: 'right', totalBasis: 'state', group: 'oddiy' },
+  // 2026-12-19 (decision 0262): now the monthly RESULT -- opening + sent -
+  // output. A cycle closed in the period shows its booked loss as before;
+  // a cycle still open with zero Moyka remaining shows its result (0 or
+  // surplus). Displayed with the flipped sign: "-" = loss, "+" = surplus.
+  { key: 'yoqotish', label: "Yo'qotish (-) / Ortiqcha (+), kg", kind: 'volume', defaultVisible: true, align: 'right', totalBasis: 'state', group: 'oddiy',
+    headerNote: "Natija = oy boshi + yuborilgan − chiqqan. \"-\" = yo'qotish, \"+\" = ortiqcha." },
   { key: 'xom_jonatilgan', label: "Xom holda jo'natilgan, kg", kind: 'volume', defaultVisible: false, align: 'right', totalBasis: 'state' },
   { key: 'olib_ketilgan', label: 'Olib ketilgan, kg', kind: 'volume', defaultVisible: false, align: 'right', totalBasis: 'state' },
   // Output-by-kalibr (2026-08-15 pattern, added 2026-08-29 -- Prompt 6, see

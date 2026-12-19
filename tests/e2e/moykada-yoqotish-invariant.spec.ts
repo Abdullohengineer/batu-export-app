@@ -32,7 +32,7 @@ test('Moykada/Yo\'qotish: 110826-002 shows the invariant correctly split across 
   const table = page.locator('table')
   const headerCells = await table.locator('thead th').allInnerTexts()
   const moykadaCol = headerCells.findIndex((t) => t.trim() === 'Moykada, kg')
-  const yoqotishCol = headerCells.findIndex((t) => t.trim() === "Yo'qotish, kg")
+  const yoqotishCol = headerCells.findIndex((t) => t.trim() === "Yo'qotish (-) / Ortiqcha (+), kg")
   expect(moykadaCol, 'Moykada column should be visible after enabling it via Ustunlar').toBeGreaterThanOrEqual(0)
   expect(yoqotishCol, "Yo'qotish column should be visible by default").toBeGreaterThanOrEqual(0)
 
@@ -80,7 +80,7 @@ test('Moykada/Yo\'qotish: never both nonzero on the same row, across the whole A
   const table = page.locator('table')
   const headerCells = await table.locator('thead th').allInnerTexts()
   const moykadaCol = headerCells.findIndex((t) => t.trim() === 'Moykada, kg')
-  const yoqotishCol = headerCells.findIndex((t) => t.trim() === "Yo'qotish, kg")
+  const yoqotishCol = headerCells.findIndex((t) => t.trim() === "Yo'qotish (-) / Ortiqcha (+), kg")
 
   const rows = table.locator('tbody tr')
   const rowCount = await rows.count()

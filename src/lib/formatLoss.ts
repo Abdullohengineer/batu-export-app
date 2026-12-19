@@ -6,22 +6,21 @@
 // surplus cycle instead of "+50 kg"). One helper now, so the convention is
 // enforced in one place instead of re-derived (and re-broken) per screen.
 //
-// Sign convention: the underlying signedKg/signedPct is sent − received
-// (migration 0086, "Moyka loss becomes live") -- positive = real loss,
-// negative = surplus/overage. The DISPLAY inverts which side gets the sign:
-// a real loss is the "expected/neutral" case and renders bare ("50 kg"); a
-// surplus is the noteworthy case and gets the explicit "+" -- the opposite
-// of a naive `.toLocaleString()` on the raw signed number, which would mark
-// loss (the common case) with nothing and surplus with a bare "-50" that
-// reads as a negative/bad number instead of the good news it actually is.
+// Sign convention (revised 2026-12-19, decision 0262): the underlying
+// signedKg/signedPct is still sent − received (migration 0086) -- positive
+// = real loss, negative = surplus -- and every SQL function keeps returning
+// it that way. Only the DISPLAY flips it, here and nowhere else:
+//   loss    (signed > 0) -> "-980 kg", red
+//   surplus (signed < 0) -> "+30 kg",  green
+//   zero                 -> "0 kg",    no sign, neutral
+// Totals must be summed on the raw signed values first and formatted once
+// (a month with 300 kg surplus and 980 kg loss: raw 680 -> "-680 kg").
 // `unit` defaults to 'kg' (every internal, Uzbek-labelled screen); the
-// client-portal screens (ClientPrihodTab and friends) are Russian-labelled
-// end to end and pass 'кг' so the unit matches every other figure on the
-// same row -- the sign convention itself is identical either way, this
-// only swaps which unit string gets appended.
+// client-portal screens pass 'кг' so the unit matches the rest of the row.
 export function formatLossKg(signedKg: number, unit = 'kg'): string {
-  if (signedKg > 0) return `${Math.round(signedKg).toLocaleString()} ${unit}`
-  if (signedKg < 0) return `+${Math.round(Math.abs(signedKg)).toLocaleString()} ${unit}`
+  const n = Math.round(signedKg)
+  if (n > 0) return `-${n.toLocaleString()} ${unit}`
+  if (n < 0) return `+${Math.abs(n).toLocaleString()} ${unit}`
   return `0 ${unit}`
 }
 
@@ -29,10 +28,30 @@ export function formatLossKg(signedKg: number, unit = 'kg'): string {
 // a figure rounded to whatever precision they intend, e.g. SQL's
 // round(..., 1) on yield_rows.loss_pct); this only decides the sign/prefix.
 export function formatLossPct(signedPct: number): string {
-  if (signedPct > 0) return `${signedPct}%`
+  if (signedPct > 0) return `-${signedPct}%`
   if (signedPct < 0) return `+${Math.abs(signedPct)}%`
   return '0%'
 }
+
+// Display value for exports (Excel/CSV): the same flipped sign as the
+// screen, kept numeric so the cell stays summable. null/undefined -> ''.
+export function lossExportValue(signedKg: number | null | undefined): number | '' {
+  if (signedKg === null || signedKg === undefined) return ''
+  const v = -signedKg
+  return v === 0 ? 0 : v
+}
+
+// Tailwind text colour for a signed loss figure: red for a loss, green for
+// a surplus, '' (inherit) for zero. Pair it with formatLossKg/formatLossPct.
+export function lossToneClass(signed: number | null | undefined): string {
+  if (signed === null || signed === undefined) return ''
+  if (Math.round(signed * 10) > 0) return 'text-red-600 dark:text-red-400'
+  if (Math.round(signed * 10) < 0) return 'text-emerald-600 dark:text-emerald-400'
+  return ''
+}
+
+// Legend text for column headers / notes.
+export const LOSS_SIGN_LEGEND = "\"-\" = yo'qotish, \"+\" = ortiqcha"
 
 // Realized-vs-unrealized loss split (2026-08-29, Prompt 10, see DECISIONS.md
 // "Serial close-out (Yakunlash) + realized-vs-unrealized loss"). Before

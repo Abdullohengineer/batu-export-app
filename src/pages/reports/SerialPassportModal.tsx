@@ -5,7 +5,7 @@ import { Lightbox } from '../../components/Lightbox'
 import { KIRIM_PHOTOS_BUCKET, useKirimOrderDocuments } from '../../lib/kirimOrderDocuments'
 import { formatStockDate } from '../../lib/oldStock'
 import { formatDate, formatDateTime } from '../../lib/formatDate'
-import { formatLossKg } from '../../lib/formatLoss'
+import { formatLossKg, lossToneClass } from '../../lib/formatLoss'
 import { PartiyaBadge } from '../../components/ui/PartiyaBadge'
 import { rezkadaText } from '../../lib/rezkaReportLabels'
 
@@ -456,11 +456,11 @@ function PassportBody({
                       </td>
                       <td className="px-1 py-1 text-right text-slate-700 dark:text-slate-300">{Number(c.sentKg).toLocaleString()} kg</td>
                       <td className="px-1 py-1 text-right text-slate-700 dark:text-slate-300">{Number(c.receivedKg).toLocaleString()} kg</td>
-                      <td className="px-1 py-1 text-right text-slate-900 dark:text-slate-100">
+                      <td className={`px-1 py-1 text-right ${(c.closedAt !== null && lossToneClass(Number(c.yoqotishKg ?? 0))) || 'text-slate-900 dark:text-slate-100'}`}>
                         {c.closedAt === null
                           ? `Rezkada: ${rezkadaText(Number(c.rezkadaKg))}`
                           : c.yoqotishKg !== null && Number(c.yoqotishKg) < 0
-                            ? `Ortiqcha +${Math.round(-Number(c.yoqotishKg)).toLocaleString()} kg`
+                            ? `Ortiqcha ${formatLossKg(Number(c.yoqotishKg))}`
                             : `Yo'qotish: ${formatLossKg(Number(c.yoqotishKg ?? 0))}`}
                       </td>
                     </tr>
@@ -794,18 +794,14 @@ function PassportBody({
                   className={
                     cycle.lossKg === null
                       ? 'text-xs font-medium text-slate-400 dark:text-slate-500'
-                      : cycle.lossKg > 0
-                        ? 'text-xs font-medium text-red-600 dark:text-red-400'
-                        : cycle.lossKg < 0
-                          ? 'text-xs font-medium text-amber-600 dark:text-amber-400'
-                          : 'text-xs font-medium text-slate-500 dark:text-slate-400'
+                      : `text-xs font-medium ${lossToneClass(cycle.lossKg) || 'text-slate-500 dark:text-slate-400'}`
                   }
                 >
                   {/* Realized-vs-unrealized split (2026-08-29, Prompt 10 --
                       DECISIONS.md "Serial close-out (Yakunlash)"): dash
                       while still open (nothing booked yet), the signed
                       figure once Yakunlash (manual or natural) closes it. */}
-                  Yo'qotish: {cycle.lossKg === null ? '—' : formatLossKg(cycle.lossKg)}
+                  Yo'qotish (-) / Ortiqcha (+): {cycle.lossKg === null ? '—' : formatLossKg(cycle.lossKg)}
                 </div>
               </div>
               <div className={`mt-1 ${label}`}>Yuborilgan: {cycle.sentKg.toLocaleString()} kg</div>

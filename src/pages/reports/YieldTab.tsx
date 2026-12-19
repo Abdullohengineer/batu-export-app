@@ -7,7 +7,7 @@ import { useYieldRows } from '../../lib/useYieldRows'
 import { YIELD_LOSS_BASIS_NOTE } from '../../lib/yield'
 import { defaultDateRange } from '../../lib/dateRange'
 import { downloadYieldExcel } from '../../lib/yieldExport'
-import { formatLossKg, formatLossPct } from '../../lib/formatLoss'
+import { formatLossKg, formatLossPct, lossToneClass } from '../../lib/formatLoss'
 import { YieldTable } from './YieldTable'
 import { SerialPassportModal } from './SerialPassportModal'
 import { ErrorBoundary } from '../../components/ErrorBoundary'
@@ -136,7 +136,7 @@ export function YieldTab() {
               Chiqish: <span className="font-medium text-slate-900 dark:text-slate-100">{Math.round(totalOutput).toLocaleString()} kg</span>
             </span>
             <span className="text-slate-700 dark:text-slate-300">
-              Yo'qotish: <span className="font-medium text-slate-900 dark:text-slate-100">
+              Yo'qotish (-) / Ortiqcha (+): <span className={`font-medium ${lossToneClass(totalLoss) || 'text-slate-900 dark:text-slate-100'}`}>
                 {formatLossKg(totalLoss)} ({formatLossPct(totalRawConsumed > 0 ? Math.round((totalLoss / totalRawConsumed) * 1000) / 10 : 0)})
               </span>
             </span>

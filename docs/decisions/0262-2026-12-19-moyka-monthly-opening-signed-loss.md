@@ -136,3 +136,37 @@ Migration 0171 was applied with the owner's approval and re-checked through
   Dec.
 - **Older closed serials:** unchanged (140926-001 154, 210826-002 562,
   260826-001 −330, 170926-001 360).
+
+## Follow-up: narrow passport fix (migration 0172, applied 2026-12-19)
+The owner approved the narrow version of part 1: exclude only the six
+duplicate consumed pallets.
+- **Table:** a new `passport_duplicate_pallets` table lists the six, each
+  with its Dec-10 twin. It has a `read_all` policy only; rows are written by
+  migration.
+- **Functions:** `finished_returned_total` skips the barcodes in that table,
+  in both `get_serial_passport_rls` (the one the app calls through
+  `get_serial_passport`) and `get_serial_passport_core` (no callers, kept in
+  step). The migration patches only that one block in each function and
+  fails if the block isn't found exactly once.
+- **Unchanged:** every other consumed pallet, `kirim_line_loss_asof` and
+  `client_calibre_split`.
+
+Live check, passport "Qaytgan" (returned) kg:
+
+| Serial | Sent | Returned before | Returned after | inMoykaKg | lossKg |
+|---|---|---|---|---|---|
+| 291026-002 | 4,500 | 4,700 | 4,530 | 0 | — (open) |
+| 111126-001 | 6,338 | 6,770 | 6,370 | 0 | — (open) |
+| 211126-001 | 9,700 | 9,880 | 9,700 | 0 | — (open) |
+| 211126-002 | 6,553 | 6,750 | 6,560 | 0 | — (open) |
+| 211126-003 | 6,640 | 6,890 | 6,690 | 0 | — (open) |
+| 181126-002 | 600 | 1,200 | 600 | 0 | — (open) |
+| 140926-001 | 8,744 | 8,590 | 8,590 | 0 | 154 (unchanged) |
+
+- **Matches the monthly table.** Sent minus returned now gives the same
+  result as the monthly table (−30, −32, 0, −7, −50).
+- **inMoykaKg stays 0** for all six. The cycles are open, so lossKg is null
+  by design. The surplus therefore isn't printed as a number in the
+  passport; it shows only in the Hisobot result column.
+- **Other closed serials unchanged:** 210826-002 562, 260826-001 −330,
+  170926-001 360.

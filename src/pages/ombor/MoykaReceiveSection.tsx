@@ -8,7 +8,7 @@ import { useCalibres } from '../../lib/useCalibres'
 import { useMoykaOutput, type OutputSerial } from '../../lib/useMoykaOutput'
 import { sortByDateDesc } from '../../lib/sortByDate'
 import { formatDateTime } from '../../lib/formatDate'
-import { computeLossDisplay, formatLossKg } from '../../lib/formatLoss'
+import { computeLossDisplay, formatLossKg, lossToneClass } from '../../lib/formatLoss'
 import { ReceiveFromMoykaForm } from './ReceiveFromMoykaForm'
 import type { ReceiptValues } from './FinishedReceiptForm'
 import { Barcode2Display } from './Barcode2Display'
@@ -228,7 +228,7 @@ export function MoykaReceiveSection() {
                   <span className="shrink-0 text-right text-sm text-slate-500 dark:text-slate-400">
                     <span className="block">
                       Moykada {Math.round(loss.moykadaKg).toLocaleString()} kg · Yo'qotish{' '}
-                      {loss.yoqotishKg === null ? '—' : formatLossKg(loss.yoqotishKg)}
+                      <span className={lossToneClass(loss.yoqotishKg)}>{loss.yoqotishKg === null ? '—' : formatLossKg(loss.yoqotishKg)}</span>
                     </span>
                     <span className="block">{s.pallets.length} ta pallet</span>
                   </span>

@@ -10,7 +10,7 @@ import { downloadReportExcel, type ExportTextOverrides } from '../../lib/reportE
 import { defaultReportFilters, type KirimReportRow, type ReportFilters, type ReportTotals } from '../../lib/reportQuery'
 import { REPORT_COLUMNS } from '../../lib/reportColumns'
 import { formatDate } from '../../lib/formatDate'
-import { formatLossKg } from '../../lib/formatLoss'
+import { formatLossKg, lossToneClass } from '../../lib/formatLoss'
 import { PartiyaBadge } from '../../components/ui/PartiyaBadge'
 import { todayInTashkent, firstOfMonthInTashkent } from '../../lib/dateRange'
 import { clientLabel } from '../../lib/clientLabels'
@@ -146,7 +146,7 @@ function ChipGroup({ title, chips }: { title: string; chips: TotalChip[] }) {
       <span className="text-xs font-semibold uppercase tracking-wide text-sky-700 dark:text-sky-300">{title}</span>
       {chips.map((chip) => (
         <span key={chip.label} className="text-slate-700 dark:text-slate-300">
-          {chip.label}: <span className="font-medium text-slate-900 dark:text-slate-100">{chip.loss ? formatLossKg(chip.value, 'кг') : kg(chip.value)}</span>
+          {chip.label}: <span className="font-medium text-slate-900 dark:text-slate-100">{chip.loss ? <span className={lossToneClass(chip.value)}>{formatLossKg(chip.value, 'кг')}</span> : kg(chip.value)}</span>
         </span>
       ))}
     </div>
@@ -453,7 +453,7 @@ export function ClientPrihodTab() {
                       <td className={`${td} text-right`}>
                         <StateCell value={row.state.moykadanChiqgan} />
                       </td>
-                      <td className={`${td} text-right tabular-nums`}>
+                      <td className={`${td} text-right tabular-nums ${lossToneClass(row.state.yoqotish)}`}>
                         {row.state.yoqotish != null ? formatLossKg(row.state.yoqotish, 'кг') : '—'}
                       </td>
                       <td className={`${td} text-right`}>

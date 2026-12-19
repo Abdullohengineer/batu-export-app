@@ -7,7 +7,7 @@ import { ChiqimDispatchRowDetail } from './ChiqimDispatchRowDetail'
 import { MoykaSendRowDetail } from './MoykaSendRowDetail'
 import { MoykaOutputRowDetail } from './MoykaOutputRowDetail'
 import { formatDate } from '../../lib/formatDate'
-import { formatLossKg } from '../../lib/formatLoss'
+import { formatLossKg, lossToneClass } from '../../lib/formatLoss'
 import { PartiyaBadge } from '../../components/ui/PartiyaBadge'
 import { FuraBadge } from '../../components/ui/FuraBadge'
 
@@ -246,6 +246,8 @@ export function ReportTableRow({
         return <StateCell value={state?.qabulQilingan} />
       case 'omborda_qoldi':
         return <StateCell value={state?.ombordaQoldi} />
+      case 'moyka_opening':
+        return <StateCell value={state?.moykaOpening} />
       case 'moykaga_yuborilgan':
         return <StateCell value={state?.moykagaYuborilgan} />
       case 'moykada':
@@ -266,7 +268,7 @@ export function ReportTableRow({
       // which StateCell's own "—" for "no serial at all" happens to match.
       case 'yoqotish':
         return (
-          <span className="whitespace-nowrap tabular-nums text-slate-700 dark:text-slate-300">
+          <span className={`whitespace-nowrap tabular-nums ${lossToneClass(state?.yoqotish) || 'text-slate-700 dark:text-slate-300'}`}>
             {state?.yoqotish != null ? formatLossKg(state.yoqotish) : '—'}
           </span>
         )

@@ -18,7 +18,7 @@ import {
 import { downloadClientProductionLedgerExcel } from '../../lib/clientProductionLedgerExport'
 import { todayInTashkent, firstOfMonthInTashkent } from '../../lib/dateRange'
 import { formatDate } from '../../lib/formatDate'
-import { formatLossKg } from '../../lib/formatLoss'
+import { formatLossKg, lossToneClass } from '../../lib/formatLoss'
 import { PartiyaBadge } from '../../components/ui/PartiyaBadge'
 import { useSerialPartiyaMoisture } from '../../lib/useSerialPartiyaMoisture'
 
@@ -83,7 +83,7 @@ function TotalsBlock({ totals }: { totals: ClientProductionLedger['totals'] }) {
         </span>
       ))}
       <span className="text-slate-700 dark:text-slate-300">
-        Потеря: <span className="font-medium text-slate-900 dark:text-slate-100">{formatLossKg(totals.poteryaKg, 'кг')}</span>
+        Потеря (-) / Излишек (+): <span className={`font-medium ${lossToneClass(totals.poteryaKg) || 'text-slate-900 dark:text-slate-100'}`}>{formatLossKg(totals.poteryaKg, 'кг')}</span>
       </span>
     </div>
   )
@@ -217,7 +217,7 @@ export function ClientProizvodstvoTab() {
                     {COLUMN_LABEL[code]}
                   </th>
                 ))}
-                <th className="px-3 py-2 text-right">Потеря</th>
+                <th className="px-3 py-2 text-right">Потеря (-) / Излишек (+)</th>
               </tr>
             </thead>
             <tbody>
@@ -252,7 +252,7 @@ export function ClientProizvodstvoTab() {
                       </td>
                     )
                   })}
-                  <td className="px-3 py-2 text-right tabular-nums">
+                  <td className={`px-3 py-2 text-right tabular-nums ${lossToneClass(row.poteryaKg)}`}>
                     {row.poteryaKg != null ? formatLossKg(row.poteryaKg, 'кг') : '—'}
                   </td>
                 </tr>

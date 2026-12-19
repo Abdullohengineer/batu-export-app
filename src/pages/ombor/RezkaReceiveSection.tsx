@@ -9,7 +9,7 @@ import { useCalibres } from '../../lib/useCalibres'
 import { useRezkaOutput, type RezkaOutputSerial } from '../../lib/useRezkaOutput'
 import { sortByDateDesc } from '../../lib/sortByDate'
 import { formatDateTime } from '../../lib/formatDate'
-import { computeRezkaLossDisplay, formatLossKg } from '../../lib/formatLoss'
+import { computeRezkaLossDisplay, formatLossKg, lossToneClass } from '../../lib/formatLoss'
 import { todayInTashkent } from '../../lib/dateRange'
 import { RezkaReceiveForm } from './RezkaReceiveForm'
 import type { ReceiptValues } from './FinishedReceiptForm'
@@ -147,7 +147,7 @@ export function RezkaReceiveSection() {
                       {loss.isRealized ? (
                         <>
                           {loss.yoqotishKg !== null && loss.yoqotishKg < 0 ? 'Ortiqcha' : "Yo'qotish"}{' '}
-                          {formatLossKg(loss.yoqotishKg ?? 0)}
+                          <span className={lossToneClass(loss.yoqotishKg)}>{formatLossKg(loss.yoqotishKg ?? 0)}</span>
                         </>
                       ) : (
                         <>Rezkada {Math.round(loss.rezkadaKg).toLocaleString()} kg</>

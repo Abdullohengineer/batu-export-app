@@ -1,7 +1,7 @@
 import { Fragment } from 'react'
 import type { YieldRow } from '../../lib/yield'
 import { formatDate } from '../../lib/formatDate'
-import { formatLossKg, formatLossPct } from '../../lib/formatLoss'
+import { formatLossKg, formatLossPct, lossToneClass } from '../../lib/formatLoss'
 import { PartiyaBadge } from '../../components/ui/PartiyaBadge'
 
 const th = 'px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400'
@@ -40,7 +40,7 @@ export function YieldTable({
             <th className={th}>Tugagan sana</th>
             <th className={`${th} text-right`}>Xom (yuborilgan), kg</th>
             <th className={`${th} text-right`}>Chiqish, kg</th>
-            <th className={`${th} text-right`}>Yo'qotish</th>
+            <th className={`${th} text-right`}>Yo'qotish (-) / Ortiqcha (+)</th>
             <th className={`${th} text-right`}>Quruq moddaga solishtirilgan yo'qotish</th>
             <th className={th} aria-label="Batafsil" />
           </tr>
@@ -77,12 +77,12 @@ export function YieldTable({
                   <td className={`${td} whitespace-nowrap text-right tabular-nums font-medium text-slate-900 dark:text-slate-100`}>
                     {Math.round(row.outputKg).toLocaleString()} kg
                   </td>
-                  <td className={`${td} whitespace-nowrap text-right tabular-nums`}>
+                  <td className={`${td} whitespace-nowrap text-right tabular-nums ${lossToneClass(row.lossKg)}`}>
                     {formatLossKg(row.lossKg)} ({formatLossPct(row.lossPct)})
                   </td>
                   <td className={`${td} whitespace-nowrap text-right tabular-nums`}>
                     {row.dryMatterAvailable ? (
-                      `${row.trueLossPct}%`
+                      formatLossPct(row.trueLossPct ?? 0)
                     ) : (
                       <span className="text-slate-400">ma'lumot yo'q</span>
                     )}
@@ -147,7 +147,7 @@ export function YieldTable({
                               <span>Chiqish namligi: <span className="font-medium">{row.deliveredMoisturePct}%</span></span>
                               <span>Quruq modda (kirish): <span className="font-medium">{Math.round(row.dryMatterInKg ?? 0).toLocaleString()} kg</span></span>
                               <span>Quruq modda (chiqish): <span className="font-medium">{Math.round(row.dryMatterOutKg ?? 0).toLocaleString()} kg</span></span>
-                              <span>Haqiqiy yo'qotish: <span className="font-medium">{row.trueLossPct}%</span></span>
+                              <span>Haqiqiy yo'qotish: <span className={`font-medium ${lossToneClass(row.trueLossPct)}`}>{row.trueLossPct === null ? '—' : formatLossPct(row.trueLossPct)}</span></span>
                             </div>
                           ) : (
                             <span className="text-slate-400">

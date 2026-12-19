@@ -2,6 +2,7 @@ import ExcelJS from 'exceljs'
 import type { ClientProductionLedger } from './clientProductionLedger'
 import type { SerialPartiyaMoisture } from './useSerialPartiyaMoisture'
 import { toExcelDate, EXCEL_DATE_FORMAT } from './formatDate'
+import { lossExportValue } from './formatLoss'
 
 // Производство sub-tab Excel export. One row per serial, one column per
 // calibre actually present in the filtered set -- unlike the on-screen
@@ -45,7 +46,7 @@ export async function buildClientProductionLedgerWorkbook(
   const sheet = wb.addWorksheet('Производство')
 
   const calibreCols = ledger.totals.byCalibre // already server-sorted by sort_order
-  const headers = [...FIXED_HEADERS_BEFORE_CALIBRES, ...calibreCols.map((c) => c.label), 'Потеря']
+  const headers = [...FIXED_HEADERS_BEFORE_CALIBRES, ...calibreCols.map((c) => c.label), 'Потеря (-) / Излишек (+)']
 
   const headerRow = sheet.addRow(headers)
   headerRow.font = { bold: true, color: { argb: 'FFFFFFFF' } }
@@ -72,7 +73,7 @@ export async function buildClientProductionLedgerWorkbook(
       row.totalKg,
       moisture.get(row.serial)?.chiqimMoisturePct ?? '',
       ...calibreCols.map((c) => row.calibres.find((rc) => rc.calibreId === c.calibreId)?.kg ?? 0),
-      row.poteryaKg ?? '',
+      lossExportValue(row.poteryaKg),
     ])
     excelRow.getCell(4).numFmt = EXCEL_DATE_FORMAT
     for (let i = 5; i <= FIXED_COLUMN_COUNT; i++) excelRow.getCell(i).numFmt = MOISTURE_COLS.has(i) ? PCT_FMT : KG_FMT
@@ -96,7 +97,7 @@ export async function buildClientProductionLedgerWorkbook(
     ledger.totals.totalKg,
     '',
     ...calibreCols.map((c) => c.kg),
-    ledger.totals.poteryaKg,
+    lossExportValue(ledger.totals.poteryaKg),
   ])
   totalRow.font = { bold: true }
   for (let i = 6; i <= FIXED_COLUMN_COUNT; i++) if (!MOISTURE_COLS.has(i)) totalRow.getCell(i).numFmt = KG_FMT

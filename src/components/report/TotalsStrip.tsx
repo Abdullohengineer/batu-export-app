@@ -1,6 +1,6 @@
 import type { DirectionGroup, ReportTotals } from '../../lib/reportQuery'
 import { REPORT_COLUMNS } from '../../lib/reportColumns'
-import { formatLossKg } from '../../lib/formatLoss'
+import { formatLossKg, lossToneClass } from '../../lib/formatLoss'
 import { toneStyles } from '../../components/ui/tokens'
 
 function kg(v: number) {
@@ -105,7 +105,10 @@ const STATE_COLUMN_CHIPS: Record<string, (t: ReportTotals) => TotalChip[]> = {
   // serial still in the wash, or closed in a different period than the one
   // being viewed, contributes nothing (blank/null, not zero), so this chip
   // and the Moykada chip never double-count the same kilograms.
-  yoqotish: (t) => [{ label: "Yo'qotish (yakunlangan)", value: t.stateYoqotish, loss: true }],
+  // 2026-12-19 (decision 0262): the signed monthly result -- booked loss of
+  // cycles closed in the period plus the 0/surplus result of open cycles
+  // with nothing left in Moyka. Summed signed in SQL, formatted once.
+  yoqotish: (t) => [{ label: "Yo'qotish (-) / Ortiqcha (+)", value: t.stateYoqotish, loss: true }],
   // Output-by-kalibr (2026-08-29) -- each column its own chip, same group;
   // KN deliberately its own entry, never folded into the K1-K8 sums.
   k1: (t) => [{ label: 'K1', value: t.stateK1 }],
@@ -148,7 +151,7 @@ function ChipGroup({ title, chips }: { title: string; chips: TotalChip[] }) {
           {chip.label}:{' '}
           <span className="font-medium text-slate-900 dark:text-slate-100">
             {chip.loss ? (
-              formatLossKg(chip.value)
+              <span className={lossToneClass(chip.value)}>{formatLossKg(chip.value)}</span>
             ) : chip.rezkada && chip.value < 0 ? (
               `Ortiqcha +${kg(-chip.value)}`
             ) : (

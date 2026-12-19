@@ -2,6 +2,7 @@ import ExcelJS from 'exceljs'
 import type { ClientReport } from './clientReport'
 import { CLIENT_REPORT_LABELS, type ReportLocale } from './clientReportLabels'
 import { toExcelDate, EXCEL_DATE_FORMAT } from './formatDate'
+import { lossExportValue, formatLossPct } from './formatLoss'
 
 // §3.2.7 requirement E: Excel output (no PDF -- no such dependency exists
 // in this codebase; this sheet is designed to print directly). Same
@@ -48,7 +49,7 @@ export async function buildClientReportWorkbook(
   sheet.addRow([t.processed, report.raw.processedKg])
   sheet.addRow(['    ' + t.calibreOutput, report.raw.processedBreakdown.calibreKg])
   sheet.addRow(['    ' + t.konditirskiy, report.raw.processedBreakdown.konditirskiyKg])
-  sheet.addRow(['    ' + t.processLoss, report.raw.processedBreakdown.lossKg, `${report.raw.processedBreakdown.lossPct}%`])
+  sheet.addRow(['    ' + t.processLoss, lossExportValue(report.raw.processedBreakdown.lossKg), formatLossPct(report.raw.processedBreakdown.lossPct)])
 
   if (report.raw.processedOverageKg > 0) {
     sheet.addRow([])

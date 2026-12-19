@@ -2,6 +2,7 @@ import ExcelJS from 'exceljs'
 import type { YieldRow } from './yield'
 import { YIELD_LOSS_BASIS_NOTE } from './yield'
 import { toExcelDate, EXCEL_DATE_FORMAT } from './formatDate'
+import { lossExportValue } from './formatLoss'
 
 // §3.2.8 Excel export — same `exceljs` choice every other saved view's
 // export already made (see DECISIONS.md "Reporting query engine").
@@ -20,8 +21,8 @@ const HEADER = [
   'Xom (yuborilgan), kg',
   'Ortiqcha yuborilgan, kg',
   'Chiqish, kg',
-  "Yo'qotish, kg",
-  "Yo'qotish, %",
+  "Yo'qotish (-) / Ortiqcha (+), kg",
+  "Yo'qotish (-) / Ortiqcha (+), %",
   'Yalpi hosildorlik, %',
   'Quruq moddaga solishtirilgan yo\'qotish, %',
   'Kirish namligi, %',
@@ -50,10 +51,10 @@ export async function buildYieldWorkbook(rows: YieldRow[], from: string, to: str
       row.rawConsumedKg,
       row.rawOverageKg > 0 ? row.rawOverageKg : '',
       row.outputKg,
-      row.lossKg,
-      row.lossPct,
+      lossExportValue(row.lossKg),
+      lossExportValue(row.lossPct),
       row.grossYieldPct,
-      row.dryMatterAvailable ? row.trueLossPct : "ma'lumot yo'q",
+      row.dryMatterAvailable ? lossExportValue(row.trueLossPct) : "ma'lumot yo'q",
       row.intakeMoisturePct ?? '',
       row.deliveredMoisturePct ?? '',
     ])

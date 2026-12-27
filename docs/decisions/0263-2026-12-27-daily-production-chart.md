@@ -93,3 +93,18 @@ In every case the daily rows add up exactly to `producedKg`:
 - **Duplicate pallets:** the six duplicate 'consumed' pallets (0262) are in
   `producedKg`, and therefore in this chart, on their original November
   dates. December, the current month, is not affected.
+
+## Applied live (2026-12-27)
+Migration 0173 was applied with the owner's approval and re-checked through
+`rahbar_dashboard_ledger`. The daily rows still add up exactly to
+`producedKg`:
+
+| Period | Days | Total |
+|---|---|---|
+| Dec, yangi | 27 | 105,790 |
+| Dec, hammasi | 27 | 105,790 |
+| Nov, yangi | 30 | 76,430 |
+| Boshidan | 166 | 438,490 |
+
+The whole ledger call takes about 220 ms for Bu oy and about 200 ms for
+Boshidan.

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { buildDailySeries, formatUzDay, axisTicks, formatAxisKg, labelIndices } from '../../lib/dailyProduction'
 import { fmt } from './dashboardTheme'
 
@@ -69,6 +69,7 @@ export function DailyProductionChart({ rows, from, to, totalLabel, loading }: Pr
     return () => ro.disconnect()
   }, [])
 
+  const [scrollLeft, setScrollLeft] = useState(0)
   const [active, setActive] = useState<number | null>(null)
   useEffect(() => setActive(null), [from, to])
 
@@ -92,7 +93,31 @@ export function DailyProductionChart({ rows, from, to, totalLabel, loading }: Pr
   const tipX = active !== null ? cx(active) : 0
   const tipY = act ? Math.min(y(act.cumulativeKg), y(act.kg)) : 0
   const TIP_W = 168
-  const tipLeft = Math.min(Math.max(tipX - TIP_W / 2, 4), width - TIP_W - 4)
+  const GAP = 12 // space between the tooltip and the day it points at
+  // The plot wrapper scrolls sideways, which also clips vertically, so the
+  // tooltip must stay inside the chart's own box. Measure its real height
+  // and place it ABOVE the day when it fits; otherwise (tall bars near the
+  // end of a month) BESIDE the day -- to the left on the right half, to the
+  // right on the left half -- vertically centred on the point and clamped
+  // to the chart. Never above or below the box.
+  const tipRef = useRef<HTMLDivElement>(null)
+  const [tipH, setTipH] = useState(72)
+  useLayoutEffect(() => {
+    if (tipRef.current) setTipH(tipRef.current.offsetHeight)
+  }, [active])
+  // On a phone the plot is wider than the card and scrolls sideways, so
+  // "inside the chart" means inside the part currently scrolled into view.
+  const viewL = scrollLeft
+  const viewR = Math.min(width, scrollLeft + (wrapWidth || width))
+  const fitsAbove = tipY - GAP - tipH >= 0
+  const side: 'above' | 'left' | 'right' = fitsAbove ? 'above' : tipX > (viewL + viewR) / 2 ? 'left' : 'right'
+  const clampX = (x: number) => Math.min(Math.max(x, viewL + 4), viewR - TIP_W - 4)
+  const tipLeft =
+    side === 'above' ? clampX(tipX - TIP_W / 2) : side === 'left' ? clampX(tipX - GAP - TIP_W) : clampX(tipX + GAP)
+  const tipTop = side === 'above' ? tipY - GAP - tipH : Math.min(Math.max(tipY - tipH / 2, 4), HEIGHT - tipH - 4)
+  // Arrow offset along the edge it sits on, pointing at the day.
+  const arrowLeft = Math.min(Math.max(tipX - tipLeft - 6, 10), TIP_W - 22)
+  const arrowTop = Math.min(Math.max(tipY - tipTop - 6, 10), tipH - 22)
 
   return (
     <section className="rounded-2xl border border-[#E2E6ED] bg-white p-5 sm:p-6 dark:border-slate-700 dark:bg-slate-900">
@@ -122,7 +147,7 @@ export function DailyProductionChart({ rows, from, to, totalLabel, loading }: Pr
         </div>
       </div>
 
-      <div ref={wrapRef} className="mt-4 overflow-x-auto">
+      <div ref={wrapRef} className="mt-4 overflow-x-auto" onScroll={(e) => setScrollLeft(e.currentTarget.scrollLeft)}>
         {loading ? (
           <div className="flex items-center justify-center text-sm text-slate-400" style={{ height: HEIGHT }}>
             Yuklanmoqda…
@@ -198,7 +223,8 @@ export function DailyProductionChart({ rows, from, to, totalLabel, loading }: Pr
             {act && (
               <div
                 className="pointer-events-none absolute z-10 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs shadow-md dark:border-slate-700 dark:bg-slate-800"
-                style={{ left: tipLeft, top: Math.max(tipY - 12, 0), width: TIP_W, transform: 'translateY(-100%)' }}
+                ref={tipRef}
+                style={{ left: tipLeft, top: tipTop, width: TIP_W }}
                 role="status"
               >
                 <div className="mb-1 text-slate-500 dark:text-slate-400">{formatUzDay(act.date)}</div>
@@ -211,11 +237,21 @@ export function DailyProductionChart({ rows, from, to, totalLabel, loading }: Pr
                   Kunlik: <span className="ml-auto font-bold tabular-nums text-slate-900 dark:text-slate-100">{fmt(act.kg)} kg</span>
                 </div>
                 {/* pointer toward the selected day */}
-                <span
-                  className="absolute -bottom-1.5 h-3 w-3 rotate-45 border-b border-r border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800"
-                  style={{ left: Math.min(Math.max(tipX - tipLeft - 6, 10), TIP_W - 22) }}
-                  aria-hidden="true"
-                />
+                {side === 'above' ? (
+                  <span
+                    className="absolute -bottom-1.5 h-3 w-3 rotate-45 border-b border-r border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800"
+                    style={{ left: arrowLeft }}
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <span
+                    className={`absolute h-3 w-3 rotate-45 border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800 ${
+                      side === 'left' ? '-right-1.5 border-r border-t' : '-left-1.5 border-b border-l'
+                    }`}
+                    style={{ top: arrowTop }}
+                    aria-hidden="true"
+                  />
+                )}
               </div>
             )}
           </div>

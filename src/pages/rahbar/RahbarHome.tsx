@@ -12,6 +12,7 @@ import { StatusNote } from '../../components/ui/StatusNote'
 import { OldStockDrilldown } from '../../components/OldStockDrilldown'
 import { HeroTiles } from '../../components/rahbar/HeroTiles'
 import { OmborHozirSection } from '../../components/rahbar/OmborHozirSection'
+import { DailyProductionChart } from '../../components/rahbar/DailyProductionChart'
 import { C, fmt } from '../../components/rahbar/dashboardTheme'
 import { todayInTashkent, firstOfMonthInTashkent, previousMonthRangeInTashkent } from '../../lib/dateRange'
 
@@ -41,6 +42,14 @@ const PERIOD_LABEL: Record<PeriodPreset, string> = {
   bu_oy: 'Bu oy',
   otgan_oy: "O'tgan oy",
   custom: 'Boshqa davr',
+}
+
+// Header label of the daily production chart's total, per period preset.
+const PERIOD_TOTAL_LABEL: Record<PeriodPreset, string> = {
+  boshidan: 'Boshidan jami',
+  bu_oy: 'Bu oy jami',
+  otgan_oy: "O'tgan oy jami",
+  custom: 'Davr jami',
 }
 
 type TileTone = 'raw' | 'moyka' | 'calibre' | 'kn' | 'oldKn' | 'neutral'
@@ -277,6 +286,21 @@ export function RahbarHome() {
               ? [{ key: 'oldRaw', label: 'Старое сырьё', value: snapshot.rawKg, unit: 'kg', caption: 'Hozirgi qoldiq · eski xom-ashyo', ...tileStyle('raw') }]
               : []),
           ]}
+        />
+      )}
+
+      {/* Daily production chart (decision 0263): between the KPI tiles and
+          the sections below. Same period + Zaxira scope as the ledger it
+          reads; not shown under Rezka (the ledger has no Rezka section). */}
+      {!isRezka && (
+        <DailyProductionChart
+          rows={ledger?.dailyProduced ?? []}
+          // The range the rows were fetched for, so rows and days always
+          // agree, even while a new period is loading.
+          from={ledger?.period.from ?? from}
+          to={ledger?.period.to ?? to}
+          totalLabel={PERIOD_TOTAL_LABEL[preset]}
+          loading={ledgerLoading && !ledger}
         />
       )}
 

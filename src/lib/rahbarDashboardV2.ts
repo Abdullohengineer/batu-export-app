@@ -145,4 +145,13 @@ export interface RahbarDashboardLedger {
   finished: RahbarLedgerFinished
   byCalibreType: { processed: ByCalibreTypeRow[]; dispatched: ByCalibreTypeRow[] }
   chart: RahbarChartPoint[]
+  /** One row per calendar day of the period (migration 0173): finished
+   *  output received that day, 0 on days with none. Sums to
+   *  finished.producedKg. Empty until 0173 is applied. */
+  dailyProduced: RahbarDailyProduced[]
+}
+
+export interface RahbarDailyProduced {
+  date: string
+  kg: number
 }

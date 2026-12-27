@@ -103,6 +103,10 @@ function mapLedger(raw: Record<string, unknown>): RahbarDashboardLedger {
       chiqganKg: n(c.chiqganKg),
       vozvratKg: n(c.vozvratKg),
     })),
+    dailyProduced: ((raw.dailyProduced as { date: string; kg: number | string }[]) ?? []).map((d) => ({
+      date: d.date,
+      kg: n(d.kg),
+    })),
   }
 }
 
